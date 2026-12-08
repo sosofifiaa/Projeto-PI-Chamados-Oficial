@@ -74,10 +74,9 @@ $(function () {
     var URL_EDIT_CHAMADO = '@{Usuarios.editarChamado()}';
     var URL_DEL_CHAMADO = '@{Usuarios.removerChamado()}';
 
-    var sequencia = 0;   // descarta respostas antigas que chegam atrasadas
+    var sequencia = 0;
     var timer = null;
 
-    // escapa texto vindo do servidor (evita XSS ao montar HTML por JavaScript)
     function esc(texto) {
         return $('<div/>').text(texto == null ? '' : texto).html();
     }
@@ -98,7 +97,7 @@ $(function () {
 
     function renderUsuarios(lista) {
         var $tb = $('#tbody-usuarios');
-        if ($tb.length === 0) { return; }   // perfil sem acesso: tabela nem existe
+        if ($tb.length === 0) { return; }
         var linhas = [];
         $.each(lista, function (i, u) {
             linhas.push('<tr><td>' + u.id + '</td><td>' + esc(u.nome) + '</td><td>' + esc(u.email) +
@@ -158,12 +157,12 @@ $(function () {
         buscar();
     });
 
-    $('#termo').keyup(function () {      // refina enquanto digita
+    $('#termo').keyup(function () {
         clearTimeout(timer);
         timer = setTimeout(buscar, 300);
     });
 
-    buscar();   // carga inicial
+    buscar();
 });
 </script>
 #{/set}
