@@ -6,36 +6,21 @@
 
     <a class="btn btn-primary" href="@{Usuarios.form()}">+ Abrir Chamado</a>
 
-    <form class="search-bar" action="@{Usuarios.pesquisar()}" method="GET">
-      <input type="text" name="termo" value="${termo}" placeholder="Pesquisar..." />
+    <form class="search-bar" id="form-busca" action="@{Usuarios.listar()}" method="GET">
+        <input type="text" id="termo" name="termo" placeholder="Pesquisar..." autocomplete="off" />
         <input type="submit" value="Pesquisar" />
     </form>
+    <span id="status-busca"></span>
 
     #{if session.get('perfilUsuario') == 'ADMINISTRADOR' || session.get('perfilUsuario') == 'TECNICO'}
     <div class="table-section">
         <h2>Usuários</h2>
         <div class="table-wrap">
             <table>
-            <tr>
-                <th>ID</th>
-                <th>Nome</th>
-                <th>Email</th>
-                <th>Perfil</th>
-                <th>Ações</th>
-            </tr>
-            #{list items:usuarios, as: 'u'}
-            <tr>
-                <td>${u.id}</td>
-                <td>${u.nome}</td>
-                <td>${u.email}</td>
-                <td>${u.perfil}</td>
-                <td>
-                    <a href="@{Usuarios.editarUsuario(u.id)}">Editar</a> |
-                    <a class="remover" href="@{Usuarios.removerUsuario(u.id)}">Remover</a>
-                </td>
-            </tr>
-            #{/list}
-            #{else}<tr><td colspan="5">Nenhum usuário encontrado.</td></tr>#{/else}
+                <thead>
+                    <tr><th>ID</th><th>Nome</th><th>Email</th><th>Perfil</th><th>Ações</th></tr>
+                </thead>
+                <tbody id="tbody-usuarios"></tbody>
             </table>
         </div>
     </div>
@@ -45,69 +30,140 @@
         <h2>Equipamentos</h2>
         <div class="table-wrap">
             <table>
-            <tr>
-                <th>ID</th>
-                <th>Nome</th>
-                <th>Patrimônio</th>
-                <th>Tipo</th>
-                <th>Laboratório</th>
-                #{if session.get('perfilUsuario') == 'ADMINISTRADOR' || session.get('perfilUsuario') == 'TECNICO'}
-                <th>Ações</th>
-                #{/if}
-            </tr>
-            #{list items:equipamentos, as: 'e'}
-            <tr>
-                <td>${e.id}</td>
-                <td>${e.nome}</td>
-                <td>${e.patrimonio}</td>
-                <td>${e.tipo}</td>
-                <td>${e.laboratorio}</td>
-                #{if session.get('perfilUsuario') == 'ADMINISTRADOR' || session.get('perfilUsuario') == 'TECNICO'}
-                <td>
-                    <a href="@{Usuarios.editarEquipamento(e.id)}">Editar</a> |
-                    <a class="remover" href="@{Usuarios.removerEquipamento(e.id)}">Remover</a>
-                </td>
-				#{/if}
-				</tr>
-				  #{/list}
-				  #{else}<tr><td colspan="5">Nenhum equipamento encontrado.</td></tr>#{/else}
-	              </table>
-				  </div>
-				   </div>
-				<div class="table-section">
-				        <h2>Chamados</h2>
-				        <div class="table-wrap">
-				            <table>
-				            <tr>
-				                <th>ID</th>
-				                <th>Titulo</th>
-				                <th>Descrição</th>
-				                <th>Prioridade</th>
-				                <th>Status</th>
-								#{if session.get('perfilUsuario') == 'ADMINISTRADOR' || session.get('perfilUsuario') == 'TECNICO'}
-				                <th>Ações</th>
-								#{/if}
-				            </tr>
-				            #{list items:chamados, as: 'c'}
-				            <tr>
-				                <td>${c.id}</td>
-				                <td>${c.titulo}</td>
-				                <td>${c.descricao}</td>
-				                <td>${c.prioridade}</td>
-				                <td>${c.status}</td>
-								#{if session.get('perfilUsuario') == 'ADMINISTRADOR' || session.get('perfilUsuario') == 'TECNICO'}
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Nome</th><th>Patrimônio</th><th>Tipo</th><th>Laboratório</th>
+                        #{if session.get('perfilUsuario') == 'ADMINISTRADOR' || session.get('perfilUsuario') == 'TECNICO'}
+                        <th>Ações</th>
+                        #{/if}
+                    </tr>
+                </thead>
+                <tbody id="tbody-equipamentos"></tbody>
+            </table>
+        </div>
+    </div>
 
-				                <td>
-				                    <a href="@{Usuarios.editarChamado(c.id)}">Editar</a> |
-				                    <a class="remover" href="@{Usuarios.removerChamado(c.id)}">Remover</a>
-				                </td>
-								#{/if}
-				            </tr>
-				            #{/list}
-				            #{else}<tr><td colspan="5">Nenhum chamado encontrado.</td></tr>#{/else}
-				            </table>
-				        </div>
-				    </div>
-				</div>
-       
-     
+    <div class="table-section">
+        <h2>Chamados</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Titulo</th><th>Descrição</th><th>Prioridade</th><th>Status</th><th>Anexo</th>
+                        #{if session.get('perfilUsuario') == 'ADMINISTRADOR' || session.get('perfilUsuario') == 'TECNICO'}
+                        <th>Ações</th>
+                        #{/if}
+                    </tr>
+                </thead>
+                <tbody id="tbody-chamados"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+#{set 'moreScripts'}
+<script type="text/javascript">
+$(function () {
+    var gestor = ${session.get('perfilUsuario') == 'ADMINISTRADOR' || session.get('perfilUsuario') == 'TECNICO'};
+    var URL_BUSCA = '@{Usuarios.listarAjax()}';
+    var URL_ANEXO = '@{Usuarios.anexo()}';
+    var URL_EDIT_USUARIO = '@{Usuarios.editarUsuario()}';
+    var URL_DEL_USUARIO = '@{Usuarios.removerUsuario()}';
+    var URL_EDIT_EQUIP = '@{Usuarios.editarEquipamento()}';
+    var URL_DEL_EQUIP = '@{Usuarios.removerEquipamento()}';
+    var URL_EDIT_CHAMADO = '@{Usuarios.editarChamado()}';
+    var URL_DEL_CHAMADO = '@{Usuarios.removerChamado()}';
+
+    var sequencia = 0;   // descarta respostas antigas que chegam atrasadas
+    var timer = null;
+
+    // escapa texto vindo do servidor (evita XSS ao montar HTML por JavaScript)
+    function esc(texto) {
+        return $('<div/>').text(texto == null ? '' : texto).html();
+    }
+
+    function acoes(urlEditar, urlRemover, id) {
+        return '<td><a href="' + urlEditar + '?id=' + id + '">Editar</a> | ' +
+               '<a class="remover" href="' + urlRemover + '?id=' + id + '">Remover</a></td>';
+    }
+
+    function preencher($tbody, linhas, colunas, mensagemVazia) {
+        $tbody.empty();
+        if (linhas.length === 0) {
+            $tbody.append('<tr><td colspan="' + colunas + '">' + mensagemVazia + '</td></tr>');
+        } else {
+            $tbody.append(linhas.join(''));
+        }
+    }
+
+    function renderUsuarios(lista) {
+        var $tb = $('#tbody-usuarios');
+        if ($tb.length === 0) { return; }   // perfil sem acesso: tabela nem existe
+        var linhas = [];
+        $.each(lista, function (i, u) {
+            linhas.push('<tr><td>' + u.id + '</td><td>' + esc(u.nome) + '</td><td>' + esc(u.email) +
+                        '</td><td>' + esc(u.perfil) + '</td>' + acoes(URL_EDIT_USUARIO, URL_DEL_USUARIO, u.id) + '</tr>');
+        });
+        preencher($tb, linhas, 5, 'Nenhum usuário encontrado.');
+    }
+
+    function renderEquipamentos(lista) {
+        var linhas = [];
+        $.each(lista, function (i, e) {
+            linhas.push('<tr><td>' + e.id + '</td><td>' + esc(e.nome) + '</td><td>' + esc(e.patrimonio) +
+                        '</td><td>' + esc(e.tipo) + '</td><td>' + esc(e.laboratorio) + '</td>' +
+                        (gestor ? acoes(URL_EDIT_EQUIP, URL_DEL_EQUIP, e.id) : '') + '</tr>');
+        });
+        preencher($('#tbody-equipamentos'), linhas, gestor ? 6 : 5, 'Nenhum equipamento encontrado.');
+    }
+
+    function renderChamados(lista) {
+        var linhas = [];
+        $.each(lista, function (i, c) {
+            var anexo = c.anexoNome
+                ? '<a href="' + URL_ANEXO + '?id=' + c.id + '" target="_blank">' + esc(c.anexoNome) + '</a>'
+                : '-';
+            linhas.push('<tr><td>' + c.id + '</td><td>' + esc(c.titulo) + '</td><td>' + esc(c.descricao) +
+                        '</td><td>' + esc(c.prioridade) + '</td><td>' + esc(c.status) + '</td><td>' + anexo + '</td>' +
+                        (gestor ? acoes(URL_EDIT_CHAMADO, URL_DEL_CHAMADO, c.id) : '') + '</tr>');
+        });
+        preencher($('#tbody-chamados'), linhas, gestor ? 7 : 6, 'Nenhum chamado encontrado.');
+    }
+
+    function buscar() {
+        var minha = ++sequencia;
+        $.ajax({
+            type: 'GET',
+            url: URL_BUSCA,
+            data: { termo: $.trim($('#termo').val()) },
+            dataType: 'json',
+            cache: false,
+            beforeSend: function () { $('#status-busca').text('Buscando...'); },
+            success: function (data) {
+                if (minha !== sequencia) { return; }
+                renderUsuarios(data.usuarios);
+                renderEquipamentos(data.equipamentos);
+                renderChamados(data.chamados);
+                $('#status-busca').text('');
+            },
+            error: function () {
+                if (minha !== sequencia) { return; }
+                $('#status-busca').text('Erro ao buscar. Recarregue a página ou faça login novamente.');
+            }
+        });
+    }
+
+    $('#form-busca').submit(function (e) {
+        e.preventDefault();
+        buscar();
+    });
+
+    $('#termo').keyup(function () {      // refina enquanto digita
+        clearTimeout(timer);
+        timer = setTimeout(buscar, 300);
+    });
+
+    buscar();   // carga inicial
+});
+</script>
+#{/set}

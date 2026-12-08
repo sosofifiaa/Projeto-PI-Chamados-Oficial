@@ -1,0 +1,16 @@
+#{extends 'main.html' /}
+#{set title:'' /}
+
+<html>
+<body>
+    <p>Olá, <b>${usuario.nome}</b>!</p>
+    <p>Seu chamado foi registrado com sucesso:</p>
+    <ul>
+        <li>Número: ${chamado.id}</li>
+        <li>Título: ${chamado.titulo}</li>
+        <li>Prioridade: ${chamado.prioridade}</li>
+        <li>Status: ${chamado.status}</li>
+    </ul>
+    <p>Equipe de TI</p>
+</body>
+</html>

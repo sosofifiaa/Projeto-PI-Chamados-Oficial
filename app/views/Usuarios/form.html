@@ -5,8 +5,7 @@
     <h1>Abrir chamado </h1>
 
     <div class="form-card">
-        <form action="@{Usuarios.salvar()}" method="POST">
-
+<form action="@{Usuarios.salvar()}" method="POST" enctype="multipart/form-data">
 			<h2>Equipamento</h2>
 			           <label>Nome</label>
 			           <input type="text" name="e.nome" value="${params.get('e.nome')}" />
@@ -51,7 +50,10 @@
 			           </select>
 			           <span class="erro">#{error 'c.status' /}</span>
 
-            <input type="submit" value="Cadastrar" />
+					   <label>Anexo (print do problema, PDF…)</label>
+					   <input type="file" name="anexo" />
+					   <span class="erro">#{error 'anexo' /}</span>
+					   <input type="submit" value="Cadastrar" />
         </form>
     </div>
 </div>
