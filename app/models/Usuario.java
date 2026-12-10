@@ -37,7 +37,4 @@ public class Usuario extends Model{
 	 public static boolean existeUsuario(String email) {//procura usuarios com esse email
 	        return Usuario.find("email = ?1 and ativo = true", email).first() != null;
 	    }
-    
-    
-	
 }

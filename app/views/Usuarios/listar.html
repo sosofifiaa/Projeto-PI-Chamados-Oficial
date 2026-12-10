@@ -4,7 +4,9 @@
 <div class="page-wrap">
     <h1>Painel Geral</h1>
 
-    <a class="btn btn-primary" href="@{Usuarios.form()}">+ Abrir Chamado</a>
+	#{if session.get('perfilUsuario') == 'USUARIO'}
+	        <a class="btn btn-primary" href="@{Usuarios.form()}">+ Abrir Chamado</a>
+	    #{/if}
 
     <form class="search-bar" id="form-busca" action="@{Usuarios.listar()}" method="GET">
         <input type="text" id="termo" name="termo" placeholder="Pesquisar..." autocomplete="off" />

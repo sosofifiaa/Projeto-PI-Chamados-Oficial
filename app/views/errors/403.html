@@ -1,0 +1,16 @@
+#{extends 'main.html' /}
+#{set title:'Acesso Restrito' /}
+
+<div class="page-wrap">
+    <div style="max-width: 520px; margin: 48px auto; background: #ffffff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); overflow: hidden; text-align: center;">
+        <div style="background: #114b8b; color: #ffffff; padding: 16px 24px; font-weight: bold; font-size: 18px;">
+            Acesso Restrito
+        </div>
+        <div style="padding: 32px 24px;">
+            <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px;">
+                ${result?.message ?: 'Administradores e técnicos não podem abrir chamados.'}
+            </p>
+            <a class="btn btn-primary" href="@{Usuarios.listar()}">Voltar ao Painel Geral</a>
+        </div>
+    </div>
+</div>

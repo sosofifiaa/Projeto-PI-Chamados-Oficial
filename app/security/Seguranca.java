@@ -9,7 +9,6 @@ public class Seguranca extends Controller {
 
     @Before
     static void auth() {
-        // request.action vem como "Usuarios.cadastro", "Usuarios.salvarCadastro", etc.
         String acao = request.action;
 
         boolean rotaPublica = "Usuarios.cadastro".equals(acao)
@@ -32,6 +31,19 @@ public class Seguranca extends Controller {
 
         if (possuiAnotacaoAdministrador != null && !autorizado) {
             forbidden("Acesso restrito aos administradores e técnicos do sistema");
+        }
+    }
+
+    @Before
+    static void verificarUsuario() {
+        String perfil = session.get("perfilUsuario");
+
+        ApenasUsuario possuiAnotacaoUsuario = getActionAnnotation(ApenasUsuario.class);
+
+        boolean autorizado = Perfil.USUARIO.name().equals(perfil);
+
+        if (possuiAnotacaoUsuario != null && !autorizado) {
+            forbidden("Acesso restrito aos usuários. Administradores e técnicos não podem abrir chamados.");
         }
     }
 }

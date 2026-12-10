@@ -24,7 +24,6 @@
                     <li><a class="navbar-link" data-path="/" href="@{Application.index()}">Início</a></li>
 
                     #{if session.get('usuarioLogado')}
-                        <li><a class="navbar-link" data-path="/Usuarios/form" href="@{Usuarios.form()}">Abrir Chamado</a></li>
                         <li><a class="navbar-link" data-path="/Usuarios" href="@{Usuarios.listar()}">Painel Geral</a></li>
                         <li class="navbar-user">
                             <span class="navbar-user-avatar">${session.get('nomeUsuario')?.substring(0,1)?.toUpperCase()}</span>

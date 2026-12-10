@@ -19,19 +19,22 @@ import play.libs.MimeTypes;
 import play.mvc.Controller;
 import play.mvc.With;
 import security.Administrador;
+import security.ApenasUsuario;
 import security.Seguranca;
 
 @With(Seguranca.class)
 public class Usuarios extends Controller {
 
-    public static void listar() {
-        render();   // os dados chegam via AJAX (listarAjax)
+	public static void listar() {
+        render();   // 
     }
 
+    @ApenasUsuario
     public static void form() {
         render();
     }
 
+    @ApenasUsuario
     public static void salvar(@Valid Equipamento e, @Valid Chamado c, File anexo) {
         boolean temAnexo = anexo != null && anexo.length() > 0;
 
